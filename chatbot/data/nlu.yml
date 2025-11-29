@@ -1,0 +1,337 @@
+version: "3.1"
+
+# NLU Training Data for Smart Queue Token Management System
+# Academic-grade intent classification with extensive examples
+
+nlu:
+  - intent: greet
+    examples: |
+      - hey
+      - hello
+      - hi
+      - hello there
+      - good morning
+      - good evening
+      - hey there
+      - hi there
+      - greetings
+      - namaste
+      - vanakkam
+
+  - intent: goodbye
+    examples: |
+      - goodbye
+      - bye
+      - see you later
+      - bye bye
+      - catch you later
+      - see you
+      - talk to you later
+      - until next time
+      - have a good day
+      - thanks bye
+
+  - intent: affirm
+    examples: |
+      - yes
+      - yeah
+      - yep
+      - sure
+      - of course
+      - that sounds good
+      - correct
+      - right
+      - affirmative
+      - absolutely
+
+  - intent: deny
+    examples: |
+      - no
+      - nope
+      - never
+      - I don't think so
+      - no way
+      - not really
+      - negative
+      - cancel
+      - stop
+
+  - intent: thank
+    examples: |
+      - thanks
+      - thank you
+      - thanks a lot
+      - thank you so much
+      - many thanks
+      - appreciate it
+      - thanks for your help
+      - grateful
+      - much appreciated
+
+  - intent: bot_challenge
+    examples: |
+      - are you a bot?
+      - are you a human?
+      - am I talking to a bot?
+      - am I talking to a human?
+      - who are you?
+      - what are you?
+
+  - intent: check_token_status
+    examples: |
+      - check my token status
+      - what is my token status
+      - token [123](token_number) status
+      - status of token [456](token_number)
+      - is my token [789](token_number) active
+      - where is my token
+      - check token [101](token_number)
+      - my token number is [202](token_number)
+      - status for [303](token_number)
+      - what's happening with token [404](token_number)
+      - track my token [505](token_number)
+      - monitor token [606](token_number)
+
+  - intent: get_queue_position
+    examples: |
+      - what is my position in queue
+      - how many people ahead of me
+      - queue position
+      - where am I in the line
+      - what's my place in queue
+      - check my queue number
+      - how many tokens before me
+      - when is my turn
+      - how long until my turn
+      - queue length
+
+  - intent: check_waiting_time
+    examples: |
+      - how long do I have to wait
+      - what is the waiting time
+      - estimated wait time
+      - how much time left
+      - when will I be called
+      - approximate waiting time
+      - how many minutes to wait
+      - wait time for token [101](token_number)
+      - waiting duration
+      - time until my appointment
+
+  - intent: book_appointment
+    examples: |
+      - book an appointment
+      - I want to schedule an appointment
+      - make an appointment
+      - schedule with doctor [Smith](doctor_name)
+      - book with [cardiologist](specialization)
+      - need an appointment
+      - reserve a slot
+      - I want to see a doctor
+      - appointment for tomorrow
+      - schedule for [10 AM](time)
+
+  - intent: cancel_appointment
+    examples: |
+      - cancel my appointment
+      - I want to cancel
+      - cancel token [123](token_number)
+      - remove my appointment
+      - delete my booking
+      - cancel appointment [456](appointment_id)
+      - I can't make it
+      - need to cancel
+      - cancel today's appointment
+
+  - intent: reschedule_appointment
+    examples: |
+      - reschedule my appointment
+      - change appointment time
+      - move my appointment
+      - reschedule to tomorrow
+      - change to another day
+      - reschedule token [123](token_number)
+      - postpone appointment
+      - change appointment date
+      - shift my booking
+
+  - intent: find_doctor
+    examples: |
+      - find a doctor
+      - show me doctors
+      - available doctors
+      - list of doctors
+      - I need a [cardiologist](specialization)
+      - find [orthopedic](specialization) doctor
+      - doctors for [pediatrics](specialization)
+      - who is the [neurologist](specialization)
+      - specialist in [dermatology](specialization)
+      - doctor for heart problems
+      - ENT specialist
+      - eye doctor
+
+  - intent: doctor_availability
+    examples: |
+      - is doctor [Smith](doctor_name) available
+      - check availability of [Dr. Kumar](doctor_name)
+      - when is [Dr. Patel](doctor_name) free
+      - doctor [Johnson](doctor_name) schedule
+      - available slots
+      - doctor timings
+      - consultation hours
+      - when can I see the doctor
+      - available appointments
+      - free slots today
+
+  - intent: doctor_specialization
+    examples: |
+      - what is doctor [Smith](doctor_name) specialization
+      - [Dr. Kumar](doctor_name) specialty
+      - what does [Dr. Patel](doctor_name) treat
+      - doctor expertise
+      - specialization list
+      - doctor qualifications
+      - what conditions does the doctor treat
+
+  - intent: hospital_hours
+    examples: |
+      - hospital timings
+      - what time does hospital open
+      - hospital hours
+      - opening hours
+      - when do you close
+      - working hours
+      - operating hours
+      - hospital schedule
+      - are you open now
+      - consultation timings
+
+  - intent: hospital_location
+    examples: |
+      - where is the hospital
+      - hospital address
+      - location of hospital
+      - how do I reach the hospital
+      - hospital directions
+      - where are you located
+      - hospital map
+      - find hospital location
+      - address please
+
+  - intent: emergency_contact
+    examples: |
+      - emergency contact
+      - emergency number
+      - helpline number
+      - urgent help
+      - emergency services
+      - ambulance number
+      - 24/7 support
+      - immediate assistance
+      - critical care contact
+
+  - intent: get_token_number
+    examples: |
+      - what is my token number
+      - get my token
+      - show my token
+      - token details
+      - my current token
+      - retrieve token number
+      - find my token
+      - token information
+
+  - intent: skip_token
+    examples: |
+      - skip my token
+      - I won't be able to come
+      - can't make it
+      - not coming today
+      - skip turn
+      - pass my token
+      - I'm not at hospital
+      - running late
+      - miss my turn
+
+  - intent: token_history
+    examples: |
+      - show my previous tokens
+      - token history
+      - past appointments
+      - my appointment history
+      - previous visits
+      - old tokens
+      - past consultations
+      - history of visits
+
+  - intent: check_prescription
+    examples: |
+      - check my prescription
+      - show prescription
+      - my medicines
+      - prescription details
+      - medication list
+      - prescribed drugs
+      - doctor's prescription
+      - treatment plan
+      - prescription for token [123](token_number)
+
+  - intent: medical_records
+    examples: |
+      - my medical records
+      - health history
+      - medical history
+      - previous diagnoses
+      - test results
+      - lab reports
+      - health records
+      - patient records
+
+  - intent: how_it_works
+    examples: |
+      - how does this work
+      - explain the system
+      - how to use
+      - system guide
+      - instructions
+      - help me understand
+      - what is smart queue
+      - how does queue management work
+      - tutorial
+      - guide me
+
+  - intent: registration_help
+    examples: |
+      - how to register
+      - registration process
+      - sign up help
+      - create account
+      - how to join
+      - registration steps
+      - new patient registration
+      - how do I register
+      - account creation
+
+  - intent: payment_info
+    examples: |
+      - payment methods
+      - how to pay
+      - cost of consultation
+      - fees
+      - pricing
+      - payment options
+      - consultation charges
+      - do you accept insurance
+      - billing information
+
+  - intent: visiting_guidelines
+    examples: |
+      - visiting rules
+      - hospital guidelines
+      - what to bring
+      - visitor policy
+      - dos and don'ts
+      - hospital rules
+      - patient guidelines
+      - what documents needed
+      - preparation for visit

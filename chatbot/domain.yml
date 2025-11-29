@@ -1,0 +1,142 @@
+version: "3.1"
+
+# Domain file for Smart Queue Token Management System Chatbot
+
+intents:
+  # Greetings & Basic
+  - greet
+  - goodbye
+  - affirm
+  - deny
+  - thank
+  - bot_challenge
+  
+  # Queue Management
+  - check_token_status
+  - get_queue_position
+  - check_waiting_time
+  - book_appointment
+  - cancel_appointment
+  - reschedule_appointment
+  
+  # Doctor Information
+  - find_doctor
+  - doctor_availability
+  - doctor_specialization
+  
+  # Hospital Information
+  - hospital_hours
+  - hospital_location
+  - emergency_contact
+  
+  # Token Operations
+  - get_token_number
+  - skip_token
+  - token_history
+  
+  # Prescription & Medical
+  - check_prescription
+  - medical_records
+  
+  # FAQs
+  - how_it_works
+  - registration_help
+  - payment_info
+  - visiting_guidelines
+
+entities:
+  - token_number
+  - doctor_name
+  - specialization
+  - date
+  - time
+  - patient_name
+  - appointment_id
+
+slots:
+  token_number:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: token_number
+  
+  doctor_name:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: doctor_name
+  
+  specialization:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: specialization
+  
+  appointment_id:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: appointment_id
+  
+  user_role:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+  
+  gpt_context:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+responses:
+  utter_greet:
+    - text: "👋 Hello! Welcome to Smart Queue Management System. I'm your AI assistant. How can I help you today?"
+    - text: "🏥 Hi there! I'm here to help you with appointments, token status, and doctor information. What would you like to know?"
+  
+  utter_goodbye:
+    - text: "Goodbye! Have a great day! 🙏"
+    - text: "Thank you for using Smart Queue System. Take care! 👋"
+  
+  utter_thank:
+    - text: "You're welcome! Happy to help! 😊"
+    - text: "My pleasure! Is there anything else you need?"
+  
+  utter_iamabot:
+    - text: "I am an AI-powered chatbot for Smart Queue Management System, combining rule-based NLP with intelligent GPT responses."
+  
+  utter_default:
+    - text: "I'm not sure I understood that. Could you rephrase your question?"
+    - text: "Sorry, I didn't quite get that. Can you ask in a different way?"
+  
+  utter_ask_token_number:
+    - text: "Could you please provide your token number?"
+  
+  utter_ask_doctor_name:
+    - text: "Which doctor would you like to consult with?"
+  
+  utter_ask_specialization:
+    - text: "What medical specialization are you looking for?"
+
+actions:
+  # Custom actions for backend integration
+  - action_check_token_status
+  - action_get_queue_position
+  - action_calculate_waiting_time
+  - action_book_appointment
+  - action_cancel_appointment
+  - action_find_doctor
+  - action_get_doctor_availability
+  - action_get_hospital_info
+  - action_check_prescription
+  - action_gpt_response
+  - action_default_fallback
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

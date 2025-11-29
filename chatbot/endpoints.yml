@@ -1,0 +1,30 @@
+# Configuration for Rasa action server and model server endpoints
+
+action_endpoint:
+  url: "http://localhost:5055/webhook"
+
+# Uncomment if using a custom tracker store
+# tracker_store:
+#   type: redis
+#   url: localhost
+#   port: 6379
+#   db: 0
+#   password: null
+
+# Uncomment if using a custom lock store
+# lock_store:
+#   type: redis
+#   url: localhost
+#   port: 6379
+#   db: 1
+#   password: null
+
+# Uncomment if using a custom NLU endpoint
+# nlu_endpoint:
+#   url: "http://localhost:5000"
+
+# Event broker (for production)
+# event_broker:
+#   type: kafka
+#   url: localhost
+#   topic: rasa_events

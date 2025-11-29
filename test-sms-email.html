@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS & Email Notification Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            display: block;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            display: block;
+        }
+
+        .result.info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+            display: block;
+        }
+
+        .template-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .template-btn {
+            flex: 1;
+            padding: 10px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .template-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .template-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 SMS & Email Tester</h1>
+            <p>Test notification system for Smart Queue Management</p>
+        </div>
+
+        <!-- SMS Testing Card -->
+        <div class="card">
+            <h2>📲 SMS Testing</h2>
+            
+            <div class="info-box">
+                <strong>⚙️ Configuration Status:</strong>
+                <span id="smsStatus">Checking Twilio configuration...</span>
+            </div>
+
+            <div class="template-selector">
+                <div class="template-btn active" onclick="selectSMSTemplate('reminder', event)">
+                    📅 Appointment Reminder
+                </div>
+                <div class="template-btn" onclick="selectSMSTemplate('yourTurn', event)">
+                    🎉 Your Turn
+                </div>
+                <div class="template-btn" onclick="selectSMSTemplate('custom', event)">
+                    ✏️ Custom Message
+                </div>
+            </div>
+
+            <form id="smsForm">
+                <div class="form-group">
+                    <label for="smsPhone">📞 Phone Number (with country code):</label>
+                    <input type="tel" id="smsPhone" placeholder="+919876543210" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="smsMessage">💬 Message:</label>
+                    <textarea id="smsMessage" placeholder="Enter your SMS message..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn" id="smsSendBtn">
+                    📤 Send SMS
+                </button>
+            </form>
+
+            <div id="smsResult" class="result"></div>
+        </div>
+
+        <!-- Email Testing Card -->
+        <div class="card">
+            <h2>📧 Email Testing</h2>
+
+            <div class="info-box">
+                <strong>⚙️ Configuration Status:</strong>
+                <span id="emailStatus">Checking email configuration...</span>
+            </div>
+
+            <div class="template-selector">
+                <div class="template-btn active" onclick="selectEmailTemplate('reminder', event)">
+                    📅 Appointment Reminder
+                </div>
+                <div class="template-btn" onclick="selectEmailTemplate('yourTurn', event)">
+                    🎉 Your Turn
+                </div>
+                <div class="template-btn" onclick="selectEmailTemplate('arrival', event)">
+                    🚗 Patient Arrival
+                </div>
+                <div class="template-btn" onclick="selectEmailTemplate('custom', event)">
+                    ✏️ Custom Email
+                </div>
+            </div>
+
+            <form id="emailForm">
+                <div class="form-group">
+                    <label for="emailTo">📧 To Email:</label>
+                    <input type="email" id="emailTo" placeholder="patient@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="emailSubject">📝 Subject:</label>
+                    <input type="text" id="emailSubject" placeholder="Email subject..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="emailMessage">✉️ Message (HTML supported):</label>
+                    <textarea id="emailMessage" placeholder="Enter email content (HTML allowed)..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn" id="emailSendBtn">
+                    📧 Send Email
+                </button>
+            </form>
+
+            <div id="emailResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api/test-notifications';
+        let currentSMSTemplate = 'reminder';
+        let currentEmailTemplate = 'reminder';
+
+        // SMS Templates
+        const smsTemplates = {
+            reminder: `🏥 Appointment Reminder
+
+Hi Patient!
+
+Your appointment with Dr. Smith (Cardiology) is scheduled for November 15, 2025 at 10:00 AM.
+
+Token Number: T001
+
+Please arrive 15 minutes early.
+
+- Smart Queue Management`,
+            
+            yourTurn: `🎉 IT'S YOUR TURN!
+
+Token #T001
+
+Dr. Smith is ready to see you now.
+
+👉 Please proceed to Consultation Room immediately.
+
+- Smart Queue Management`,
+            
+            custom: ''
+        };
+
+        // Email Templates
+        const emailTemplates = {
+            reminder: {
+                subject: '🏥 Appointment Reminder - Smart Queue',
+                message: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <div style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); padding: 30px; text-align: center;">
+        <h1 style="color: white; margin: 0;">🏥 Appointment Reminder</h1>
+    </div>
+    <div style="background: white; padding: 30px;">
+        <p style="font-size: 16px;">Hi <strong>Patient Name</strong>!</p>
+        <p>This is a reminder about your upcoming appointment:</p>
+        <div style="background: #EFF6FF; border-left: 4px solid #3B82F6; padding: 20px; margin: 20px 0;">
+            <p><strong>👨‍⚕️ Doctor:</strong> Dr. Smith</p>
+            <p><strong>🏥 Specialization:</strong> Cardiology</p>
+            <p><strong>📅 Date:</strong> November 15, 2025</p>
+            <p><strong>🕒 Time:</strong> 10:00 AM</p>
+            <p><strong>🎫 Token:</strong> #T001</p>
+        </div>
+        <p style="background: #FEF3C7; padding: 15px; border-radius: 5px;">
+            ⚠️ <strong>Important:</strong> Please arrive 15 minutes early.
+        </p>
+    </div>
+</div>`
+            },
+            
+            yourTurn: {
+                subject: '🎉 YOUR TURN - Token #T001',
+                message: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; text-align: center;">
+    <div style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); padding: 40px;">
+        <h1 style="color: white; font-size: 36px; margin: 0;">🎉 IT'S YOUR TURN! 🎉</h1>
+        <p style="color: white; font-size: 48px; font-weight: bold; margin: 20px 0;">Token #T001</p>
+    </div>
+    <div style="background: white; padding: 30px;">
+        <p style="font-size: 20px; color: #1F2937; margin-bottom: 20px;">
+            <strong>Dr. Smith</strong> is ready to see you now!
+        </p>
+        <div style="background: #DBEAFE; padding: 20px; border-radius: 10px; margin: 20px 0;">
+            <p style="font-size: 18px; color: #1E40AF; margin: 0;">
+                👉 Please proceed to the <strong>Consultation Room</strong> immediately.
+            </p>
+        </div>
+        <p style="color: #6B7280; margin-top: 30px;">Thank you for your patience!</p>
+    </div>
+</div>`
+            },
+            
+            arrival: {
+                subject: '🚗 Patient Arrival - Token #T001',
+                message: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <div style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); padding: 20px; text-align: center;">
+        <h2 style="color: white; margin: 0;">🚗 Patient Arrival Alert</h2>
+    </div>
+    <div style="background: white; padding: 20px;">
+        <p style="font-size: 16px;">Dear Dr. Smith,</p>
+        <p>Your patient <strong>John Doe</strong> has arrived at the hospital premises.</p>
+        <div style="background: #ECFDF5; border-left: 4px solid #10B981; padding: 15px; margin: 15px 0;">
+            <p><strong>Token Number:</strong> #T001</p>
+            <p><strong>Appointment Time:</strong> 10:00 AM</p>
+            <p><strong>Status:</strong> Checked In</p>
+        </div>
+        <p>The patient is ready for consultation.</p>
+    </div>
+</div>`
+            },
+            
+            custom: {
+                subject: '',
+                message: ''
+            }
+        };
+
+        // Check backend configuration
+        async function checkConfiguration() {
+            try {
+                const response = await fetch(`${API_BASE}/health-check`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('smsStatus').innerHTML = '✅ Server connected. Ready to test SMS.';
+                    document.getElementById('emailStatus').innerHTML = '✅ Server connected. Ready to test Email.';
+                }
+            } catch (error) {
+                document.getElementById('smsStatus').innerHTML = '❌ Cannot connect to server. Make sure backend is running on port 5000.';
+                document.getElementById('emailStatus').innerHTML = '❌ Cannot connect to server. Make sure backend is running on port 5000.';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkConfiguration();
+            // Initialize with default templates (no event needed for initial load)
+            document.getElementById('smsMessage').value = smsTemplates['reminder'];
+            document.getElementById('emailSubject').value = emailTemplates['reminder'].subject;
+            document.getElementById('emailMessage').value = emailTemplates['reminder'].message;
+        });
+
+        // SMS Template Selection
+        function selectSMSTemplate(template, event) {
+            currentSMSTemplate = template;
+            // Remove active class from all SMS template buttons
+            const smsCard = document.querySelector('#smsForm').closest('.card');
+            smsCard.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+            // Add active class to clicked button
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            
+            document.getElementById('smsMessage').value = smsTemplates[template];
+        }
+
+        // Email Template Selection
+        function selectEmailTemplate(template, event) {
+            currentEmailTemplate = template;
+            // Remove active class from all Email template buttons
+            const emailCard = document.querySelector('#emailForm').closest('.card');
+            emailCard.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+            // Add active class to clicked button
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            
+            const emailTemplate = emailTemplates[template];
+            document.getElementById('emailSubject').value = emailTemplate.subject;
+            document.getElementById('emailMessage').value = emailTemplate.message;
+        }
+
+        // SMS Form Submit
+        document.getElementById('smsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const phone = document.getElementById('smsPhone').value;
+            const message = document.getElementById('smsMessage').value;
+            const resultDiv = document.getElementById('smsResult');
+            const btn = document.getElementById('smsSendBtn');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Sending SMS...';
+            resultDiv.className = 'result info';
+            resultDiv.innerHTML = '⏳ Sending SMS... Please wait.';
+            
+            try {
+                const response = await fetch(`${API_BASE}/send-sms`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone, message })
+                });
+                
+                // Check if response is actually JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Server returned non-JSON response. Check if server is running correctly.');
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.className = 'result success';
+                    if (data.demo) {
+                        resultDiv.innerHTML = `✅ <strong>Demo Mode:</strong> SMS would be sent to ${phone}<br><br>
+                            <strong>Message:</strong><br>${message.replace(/\n/g, '<br>')}<br><br>
+                            <em>To send real SMS, configure Twilio credentials in server/.env</em>`;
+                    } else {
+                        resultDiv.innerHTML = `✅ <strong>Success!</strong> SMS sent to ${phone}<br>
+                            <strong>Message ID:</strong> ${data.messageId || 'N/A'}`;
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ <strong>Error:</strong> ${data.message || 'Failed to send SMS'}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ <strong>Error:</strong> ${error.message}<br><br>
+                    <em>Make sure the backend server is running on port 5000</em>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📤 Send SMS';
+            }
+        });
+
+        // Email Form Submit
+        document.getElementById('emailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const to = document.getElementById('emailTo').value;
+            const subject = document.getElementById('emailSubject').value;
+            const html = document.getElementById('emailMessage').value;
+            const resultDiv = document.getElementById('emailResult');
+            const btn = document.getElementById('emailSendBtn');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Sending Email...';
+            resultDiv.className = 'result info';
+            resultDiv.innerHTML = '⏳ Sending Email... Please wait.';
+            
+            try {
+                const response = await fetch(`${API_BASE}/send-email`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ to, subject, html })
+                });
+                
+                // Check if response is actually JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Server returned non-JSON response. Check if server is running correctly.');
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.className = 'result success';
+                    if (data.demo) {
+                        resultDiv.innerHTML = `✅ <strong>Demo Mode:</strong> Email would be sent to ${to}<br><br>
+                            <strong>Subject:</strong> ${subject}<br><br>
+                            <em>To send real emails, configure email credentials in server/.env</em>`;
+                    } else {
+                        resultDiv.innerHTML = `✅ <strong>Success!</strong> Email sent to ${to}<br>
+                            <strong>Message ID:</strong> ${data.messageId || 'N/A'}`;
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ <strong>Error:</strong> ${data.message || 'Failed to send email'}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ <strong>Error:</strong> ${error.message}<br><br>
+                    <em>Make sure the backend server is running on port 5000</em>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📧 Send Email';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "smart-queue-token-management-system",
+  "version": "1.0.0",
+  "description": "Smart Queue Token Management System for General Hospitals",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "server": "nodemon server/server.js",
+    "client": "npm run dev --prefix server/client",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "install-all": "npm install && cd server/client && npm install && cd ../.. && cd server && npm install"
+  },
+  "keywords": ["queue-management", "hospital", "appointment", "token-system"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

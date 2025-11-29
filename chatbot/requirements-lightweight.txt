@@ -1,0 +1,21 @@
+# Lightweight Chatbot Requirements (< 10MB total)
+# No Rasa installation needed
+
+# Web framework for chatbot server
+flask==3.0.0
+flask-cors==4.0.0
+
+# OpenAI GPT integration
+openai==0.27.0
+
+# HTTP requests for API calls
+requests==2.31.0
+
+# Environment variables
+python-dotenv==1.0.0
+
+# Google Gemini (Generative AI)
+google-generativeai==0.7.2
+
+# OPTIONAL: If you want to add MongoDB integration later
+# pymongo==4.5.0

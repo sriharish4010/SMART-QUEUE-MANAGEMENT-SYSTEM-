@@ -1,0 +1,78 @@
+version: "3.1"
+
+# Rules for Smart Queue Token Management System Chatbot
+# Strict rule-based flows for deterministic responses
+
+rules:
+  - rule: Say goodbye anytime the user says goodbye
+    steps:
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - rule: Say 'I am a bot' anytime the user challenges
+    steps:
+      - intent: bot_challenge
+      - action: utter_iamabot
+  
+  - rule: Thank the user
+    steps:
+      - intent: thank
+      - action: utter_thank
+  
+  - rule: Ask for token number when checking status
+    steps:
+      - intent: check_token_status
+      - action: utter_ask_token_number
+  
+  - rule: Check token status with token number
+    condition:
+      - slot_was_set:
+          - token_number
+    steps:
+      - intent: check_token_status
+      - action: action_check_token_status
+  
+  - rule: Get queue position
+    steps:
+      - intent: get_queue_position
+      - action: action_get_queue_position
+  
+  - rule: Calculate waiting time
+    steps:
+      - intent: check_waiting_time
+      - action: action_calculate_waiting_time
+  
+  - rule: Find doctor by specialization
+    steps:
+      - intent: find_doctor
+      - action: action_find_doctor
+  
+  - rule: Check doctor availability
+    steps:
+      - intent: doctor_availability
+      - action: action_get_doctor_availability
+  
+  - rule: Get hospital information
+    steps:
+      - intent: hospital_hours
+      - action: action_get_hospital_info
+  
+  - rule: Get hospital location
+    steps:
+      - intent: hospital_location
+      - action: action_get_hospital_info
+  
+  - rule: Emergency contact
+    steps:
+      - intent: emergency_contact
+      - action: action_get_hospital_info
+  
+  - rule: Check prescription
+    steps:
+      - intent: check_prescription
+      - action: action_check_prescription
+  
+  - rule: Fallback to GPT for complex queries
+    steps:
+      - intent: nlu_fallback
+      - action: action_gpt_response

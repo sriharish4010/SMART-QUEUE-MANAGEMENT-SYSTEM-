@@ -1,0 +1,108 @@
+version: "3.1"
+
+# Stories for Smart Queue Token Management System Chatbot
+# Conversational flows and dialogue management
+
+stories:
+  - story: Greet and check token status
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: check_token_status
+        entities:
+          - token_number: "123"
+      - action: action_check_token_status
+      - intent: thank
+      - action: utter_thank
+
+  - story: Find doctor and book appointment
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: find_doctor
+        entities:
+          - specialization: "cardiologist"
+      - action: action_find_doctor
+      - intent: book_appointment
+      - action: action_book_appointment
+      - intent: thank
+      - action: utter_thank
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - story: Check queue position and waiting time
+    steps:
+      - intent: get_queue_position
+      - action: action_get_queue_position
+      - intent: check_waiting_time
+      - action: action_calculate_waiting_time
+      - intent: thank
+      - action: utter_thank
+
+  - story: Doctor availability inquiry
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: doctor_availability
+        entities:
+          - doctor_name: "Smith"
+      - action: action_get_doctor_availability
+      - intent: affirm
+      - intent: book_appointment
+      - action: action_book_appointment
+
+  - story: Cancel appointment
+    steps:
+      - intent: cancel_appointment
+        entities:
+          - token_number: "456"
+      - action: action_cancel_appointment
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - story: Hospital information inquiry
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: hospital_location
+      - action: action_get_hospital_info
+      - intent: hospital_hours
+      - action: action_get_hospital_info
+      - intent: thank
+      - action: utter_thank
+
+  - story: Check prescription
+    steps:
+      - intent: check_prescription
+        entities:
+          - token_number: "789"
+      - action: action_check_prescription
+      - intent: thank
+      - action: utter_thank
+
+  - story: Complex query handled by GPT
+    steps:
+      - intent: nlu_fallback
+      - action: action_gpt_response
+      - intent: thank
+      - action: utter_thank
+
+  - story: Full appointment booking flow
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: book_appointment
+      - action: utter_ask_specialization
+      - intent: find_doctor
+        entities:
+          - specialization: "pediatrics"
+      - action: action_find_doctor
+      - action: utter_ask_doctor_name
+      - intent: doctor_availability
+        entities:
+          - doctor_name: "Kumar"
+      - action: action_get_doctor_availability
+      - intent: affirm
+      - action: action_book_appointment
+      - intent: goodbye
+      - action: utter_goodbye
