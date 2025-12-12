@@ -113,7 +113,7 @@ router.post('/forgot-password', async (req, res) => {
         </div>
         
         <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-          <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">Hi <strong>${admin.name}</strong>!</p>
+          <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">Hi <strong>${admin.username}</strong>!</p>
           
           <p style="font-size: 16px; color: #374151; line-height: 1.6;">
             We received a request to reset your admin password for Smart Queue Management System.

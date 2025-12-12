@@ -676,6 +676,7 @@ function AdminDashboard() {
                           <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('name')}</th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('age')}</th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('gender')}</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aadhaar Number</th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('contact')}</th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('location')}</th>
                         </tr>
@@ -686,6 +687,18 @@ function AdminDashboard() {
                             <td className="px-4 py-3 text-sm text-gray-800">{patient.name}</td>
                             <td className="px-4 py-3 text-sm text-gray-600">{patient.age}</td>
                             <td className="px-4 py-3 text-sm text-gray-600">{patient.gender}</td>
+                            <td className="px-4 py-3 text-sm text-gray-600 font-mono">
+                              {patient.aadhaarNumber ? (
+                                <>
+                                  {patient.aadhaarNumber.substring(0, 4)} **** {patient.aadhaarNumber.substring(8)}
+                                  {patient.kycVerified && (
+                                    <span className="ml-2 text-green-600" title="KYC Verified">✓</span>
+                                  )}
+                                </>
+                              ) : (
+                                <span className="text-gray-400 italic">Not provided</span>
+                              )}
+                            </td>
                             <td className="px-4 py-3 text-sm text-gray-600">{patient.phone}</td>
                             <td className="px-4 py-3 text-sm text-gray-600">{patient.place}</td>
                           </tr>

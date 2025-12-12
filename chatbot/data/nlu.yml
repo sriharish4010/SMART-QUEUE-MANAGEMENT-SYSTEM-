@@ -335,3 +335,178 @@ nlu:
       - patient guidelines
       - what documents needed
       - preparation for visit
+
+  - intent: kyc_verification
+    examples: |
+      - KYC verification
+      - aadhaar verification
+      - how to verify aadhaar
+      - KYC process
+      - identity verification
+      - document verification
+      - aadhaar number verification
+      - verification failed
+      - KYC error
+      - verification process
+      - real KYC verification
+      - Verhoeff algorithm
+      - what is KYC
+      - why KYC needed
+
+  - intent: profile_management
+    examples: |
+      - update profile
+      - change password
+      - edit my information
+      - profile settings
+      - account settings
+      - update my details
+      - change phone number
+      - update email
+      - modify profile
+      - account information
+      - personal details
+      - profile icon
+      - user profile
+
+  - intent: location_tracking
+    examples: |
+      - location tracking
+      - GPS tracking
+      - live location
+      - location services
+      - track my location
+      - location-based services
+      - location permissions
+      - GPS features
+      - tracking status
+      - location updates
+      - real-time location
+      - location sharing
+
+  - intent: notification_system
+    examples: |
+      - notifications
+      - alerts
+      - SMS notifications
+      - email alerts
+      - push notifications
+      - notification settings
+      - turn off notifications
+      - enable alerts
+      - appointment reminders
+      - notification bell
+      - message notifications
+      - alert system
+
+  - intent: live_tracking_queue
+    examples: |
+      - live tracking
+      - real-time updates
+      - queue status
+      - live queue
+      - current queue position
+      - real-time queue
+      - live updates
+      - queue tracking
+      - track queue live
+      - pause tracking
+      - resume tracking
+      - live mode
+
+  - intent: admin_features
+    examples: |
+      - admin login
+      - admin dashboard
+      - admin features
+      - manage tokens
+      - admin controls
+      - administrative access
+      - admin panel
+      - hospital admin
+      - admin functions
+      - management portal
+      - admin role
+
+  - intent: doctor_features
+    examples: |
+      - doctor login
+      - doctor dashboard
+      - doctor portal
+      - call next patient
+      - manage appointments
+      - doctor interface
+      - medical professional
+      - doctor access
+      - physician portal
+      - consultation management
+
+  - intent: prescription_system
+    examples: |
+      - prescriptions
+      - medication details
+      - prescription history
+      - medical prescriptions
+      - prescription management
+      - medication list
+      - drug prescriptions
+      - prescription tracking
+      - medicine details
+      - prescription status
+
+  - intent: chatbot_features
+    examples: |
+      - chatbot
+      - AI assistant
+      - virtual assistant
+      - chat support
+      - automated help
+      - bot features
+      - AI help
+      - chatbot capabilities
+      - intelligent assistant
+      - conversational AI
+
+  - intent: project_overview
+    examples: |
+      - what is this system
+      - project overview
+      - system features
+      - about this project
+      - Smart Queue Management
+      - SQM system
+      - project details
+      - system capabilities
+      - what can this do
+      - project information
+      - system overview
+      - application features
+
+  - intent: technical_details
+    examples: |
+      - technology stack
+      - technical specifications
+      - what technology used
+      - system architecture
+      - database used
+      - programming languages
+      - frameworks used
+      - technical details
+      - development stack
+      - backend technology
+      - frontend technology
+
+  - intent: troubleshooting
+    examples: |
+      - error
+      - problem
+      - not working
+      - issue
+      - bug
+      - troubleshooting
+      - help me fix
+      - something wrong
+      - error message
+      - system error
+      - technical issue
+      - problem solving

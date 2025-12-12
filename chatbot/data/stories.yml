@@ -106,3 +106,92 @@ stories:
       - action: action_book_appointment
       - intent: goodbye
       - action: utter_goodbye
+
+  - story: KYC verification help
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: kyc_verification
+      - action: utter_kyc_info
+      - intent: thank
+      - action: utter_thank
+
+  - story: Profile management guidance
+    steps:
+      - intent: profile_management
+      - action: utter_profile_help
+      - intent: affirm
+      - action: utter_anything_else
+      - intent: deny
+      - action: utter_goodbye
+
+  - story: Location tracking explanation
+    steps:
+      - intent: location_tracking
+      - action: utter_location_info
+      - intent: live_tracking_queue
+      - action: utter_live_tracking_info
+      - intent: thank
+      - action: utter_thank
+
+  - story: Notification system info
+    steps:
+      - intent: notification_system
+      - action: utter_notification_info
+      - intent: thank
+      - action: utter_thank
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - story: Admin features inquiry
+    steps:
+      - intent: admin_features
+      - action: utter_admin_info
+      - intent: doctor_features
+      - action: utter_doctor_info
+      - intent: thank
+      - action: utter_thank
+
+  - story: Project overview and technical details
+    steps:
+      - intent: project_overview
+      - action: utter_project_overview
+      - intent: technical_details
+      - action: utter_technical_info
+      - intent: thank
+      - action: utter_thank
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - story: Prescription and chatbot features
+    steps:
+      - intent: prescription_system
+      - action: utter_prescription_info
+      - intent: chatbot_features
+      - action: utter_chatbot_info
+      - intent: thank
+      - action: utter_thank
+
+  - story: Troubleshooting support
+    steps:
+      - intent: troubleshooting
+      - action: utter_troubleshooting_help
+      - intent: affirm
+      - action: utter_anything_else
+      - intent: deny
+      - action: utter_goodbye
+
+  - story: Comprehensive help flow
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: how_it_works
+      - action: utter_how_it_works
+      - intent: project_overview
+      - action: utter_project_overview
+      - intent: kyc_verification
+      - action: utter_kyc_info
+      - intent: thank
+      - action: utter_thank
+      - intent: goodbye
+      - action: utter_goodbye

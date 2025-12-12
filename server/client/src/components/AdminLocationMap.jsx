@@ -307,38 +307,6 @@ const AdminLocationMap = () => {
         </p>
       </div>
 
-      {/* Interactive Map */}
-      <div className="map-container">
-        <div 
-          ref={mapRef}
-          style={{ 
-            width: '100%', 
-            height: '500px', 
-            borderRadius: '12px',
-            overflow: 'hidden',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-          }}
-        ></div>
-        <div className="map-legend">
-          <div className="legend-item">
-            <div className="legend-icon" style={{ background: '#dc2626' }}>🏥</div>
-            <span>Hospital</span>
-          </div>
-          <div className="legend-item">
-            <div className="legend-icon" style={{ background: '#22c55e' }}></div>
-            <span>Arrived (&lt; 500m)</span>
-          </div>
-          <div className="legend-item">
-            <div className="legend-icon" style={{ background: '#f97316' }}></div>
-            <span>Near (&lt; 1km)</span>
-          </div>
-          <div className="legend-item">
-            <div className="legend-icon" style={{ background: '#3b82f6' }}></div>
-            <span>Approaching (&lt; 5km)</span>
-          </div>
-        </div>
-      </div>
-
       {/* Patient Cards Grid */}
       <div className="location-grid">
         {activePatients.map((patient) => (

@@ -21,13 +21,36 @@ const patientSchema = new mongoose.Schema({
   },
   phone: {
     type: String,
-    required: true,
-    unique: true
+    required: true
   },
   email: {
     type: String,
+    required: true
+  },
+  aadhaarNumber: {
+    type: String,
     required: true,
-    unique: true
+    unique: true,
+    validate: {
+      validator: function(v) {
+        // Aadhaar number should be 12 digits
+        return /^[0-9]{12}$/.test(v);
+      },
+      message: props => `${props.value} is not a valid Aadhaar number! It should be 12 digits.`
+    }
+  },
+  kycVerified: {
+    type: Boolean,
+    default: false
+  },
+  kycVerificationDate: {
+    type: Date
+  },
+  aadhaarOtp: {
+    type: String
+  },
+  aadhaarOtpExpiry: {
+    type: Date
   },
   password: {
     type: String,

@@ -55,6 +55,10 @@ export const authAPI = {
   // Patient
   patientSignup: (data) => api.post('/patient/auth/signup', data),
   patientLogin: (data) => api.post('/patient/auth/login', data),
+  
+  // Aadhaar OTP verification
+  sendAadhaarOtp: (data) => api.post('/patient/auth/send-aadhaar-otp', data),
+  verifyAadhaarOtp: (data) => api.post('/patient/auth/verify-aadhaar-otp', data),
 };
 
 // Appointment APIs

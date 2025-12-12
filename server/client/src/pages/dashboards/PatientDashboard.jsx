@@ -8,11 +8,11 @@ import LocationTracker from '../../components/LocationTracker';
 import NotificationBell from '../../components/NotificationBell';
 import PatientPrescriptions from '../../components/PatientPrescriptions';
 import CurrentTime from '../../components/CurrentTime';
-import Chatbot from '../../components/Chatbot';
+import ChatbotPro from '../../components/ChatbotPro';
 
 function PatientDashboard() {
   const navigate = useNavigate();
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, logout, isAuthenticated, loading } = useAuth();
   const { language } = useLanguage();
   const { t } = useTranslation(language);
   
@@ -62,7 +62,7 @@ function PatientDashboard() {
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [myAppointments, setMyAppointments] = useState([]);
   const [availableDoctors, setAvailableDoctors] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [liveTracking, setLiveTracking] = useState(true);
   const [lastUpdate, setLastUpdate] = useState(new Date());
@@ -74,13 +74,36 @@ function PatientDashboard() {
     timeSlot: '',
     description: ''
   });
+  
+  // Profile modal states
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileData, setProfileData] = useState({
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    aadhaar: user?.aadhaar || ''
+  });
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [activeTab, setActiveTab] = useState('profile'); // 'profile' or 'password'
+  const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
     console.log('🔍 PatientDashboard - Auth state:', {
       isAuthenticated,
       user,
-      userRole: user?.role
+      userRole: user?.role,
+      loading
     });
+    
+    // Wait for auth context to finish loading
+    if (loading) {
+      console.log('🔍 Auth context still loading...');
+      return;
+    }
     
     // Check if user is authenticated and is a patient
     if (!isAuthenticated || !user) {
@@ -117,17 +140,17 @@ function PatientDashboard() {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [liveTracking, isAuthenticated, user, navigate, logout]);
+  }, [loading, liveTracking, isAuthenticated, user, navigate, logout]);
 
   const fetchAppointments = async () => {
     try {
       const response = await api.get('/appointments/my-appointments');
       setMyAppointments(response.data);
-      setLoading(false);
+      setAppointmentsLoading(false);
     } catch (error) {
       console.error('Error fetching appointments:', error);
       console.error('Error response:', error.response?.data);
-      setLoading(false);
+      setAppointmentsLoading(false);
       // Don't show alert for fetch errors, just log them
     }
   };
@@ -176,6 +199,76 @@ function PatientDashboard() {
     navigate('/');
   };
 
+  // Profile modal functions
+  const handleProfileUpdate = async (e) => {
+    e.preventDefault();
+    setUpdating(true);
+    
+    try {
+      const response = await api.put('/patient/auth/profile', profileData);
+      alert('Profile updated successfully!');
+      // Update the user context with new data
+      if (response.data.patient) {
+        // You might need to update the auth context here
+        setProfileData({
+          name: response.data.patient.name,
+          email: response.data.patient.email,
+          phone: response.data.patient.phone,
+          aadhaar: response.data.patient.aadhaar
+        });
+      }
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      alert(error.response?.data?.message || 'Failed to update profile');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      alert('New passwords do not match!');
+      return;
+    }
+    
+    if (passwordData.newPassword.length < 6) {
+      alert('Password must be at least 6 characters long!');
+      return;
+    }
+    
+    setUpdating(true);
+    
+    try {
+      await api.put('/patient/auth/change-password', {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      });
+      alert('Password changed successfully!');
+      setPasswordData({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      });
+    } catch (error) {
+      console.error('Error changing password:', error);
+      alert(error.response?.data?.message || 'Failed to change password');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const openProfileModal = () => {
+    setProfileData({
+      name: user?.name || '',
+      email: user?.email || '',
+      phone: user?.phone || '',
+      aadhaar: user?.aadhaar || ''
+    });
+    setShowProfileModal(true);
+  };
+
   const handleBooking = async (e) => {
     e.preventDefault();
     
@@ -220,6 +313,18 @@ function PatientDashboard() {
     }
   };
 
+  // Show loading screen while authentication is loading
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-100">
       {/* Header */}
@@ -232,6 +337,34 @@ function PatientDashboard() {
           <div className="flex items-center space-x-4">
             {/* Notification Bell */}
             <NotificationBell />
+            
+            {/* Profile Icon */}
+            <div className="relative group">
+              <div 
+                className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
+                onClick={openProfileModal}
+              >
+                <svg 
+                  className="w-6 h-6 text-white" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={2} 
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" 
+                  />
+                </svg>
+              </div>
+              {/* Profile Tooltip */}
+              <div className="absolute right-0 top-12 bg-white rounded-lg shadow-lg p-3 min-w-48 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10">
+                <div className="text-sm font-medium text-gray-900">{transliterateName(user?.name)}</div>
+                <div className="text-xs text-gray-500 mt-1">{user?.email}</div>
+                <div className="text-xs text-gray-500">{t('patient')} {t('account')}</div>
+              </div>
+            </div>
             
             {/* Live Tracking Indicator */}
             <div className="flex items-center space-x-2 bg-green-50 px-4 py-2 rounded-lg">
@@ -820,8 +953,12 @@ function PatientDashboard() {
                       {availableTimeSlots.map((slot, index) => (
                         <label
                           key={index}
-                          className={`flex items-center p-3 border-b border-gray-200 cursor-pointer hover:bg-blue-50 transition-colors ${
-                            bookingData.timeSlot === slot.timeSlot ? 'bg-blue-100 border-blue-300' : ''
+                          className={`flex items-center p-3 border-b border-gray-200 transition-colors ${
+                            !slot.available 
+                              ? 'bg-gray-100 cursor-not-allowed opacity-60' 
+                              : bookingData.timeSlot === slot.timeSlot 
+                                ? 'bg-blue-100 border-blue-300 cursor-pointer' 
+                                : 'cursor-pointer hover:bg-blue-50'
                           }`}
                         >
                           <input
@@ -830,15 +967,25 @@ function PatientDashboard() {
                             value={slot.timeSlot}
                             checked={bookingData.timeSlot === slot.timeSlot}
                             onChange={(e) => setBookingData({ ...bookingData, timeSlot: e.target.value })}
-                            className="mr-3 text-blue-600 focus:ring-blue-500"
+                            disabled={!slot.available}
+                            className="mr-3 text-blue-600 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                           />
                           <div className="flex-1">
-                            <span className="font-medium text-gray-800">{slot.timeSlot}</span>
+                            <span className={`font-medium ${slot.available ? 'text-gray-800' : 'text-gray-500'}`}>
+                              {slot.timeSlot}
+                            </span>
                             <div className="flex items-center mt-1">
-                              <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
-                                <span className="w-2 h-2 bg-green-500 rounded-full mr-1"></span>
-                                {t('available')}
-                              </span>
+                              {slot.available ? (
+                                <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                                  <span className="w-2 h-2 bg-green-500 rounded-full mr-1"></span>
+                                  {t('available')}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full">
+                                  <span className="w-2 h-2 bg-red-500 rounded-full mr-1"></span>
+                                  BOOKED {slot.tokenNumber ? `(Token: ${slot.tokenNumber})` : ''}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </label>
@@ -910,9 +1057,187 @@ function PatientDashboard() {
           </div>
         </div>
       )}
+
+      {/* Profile Modal */}
+      {showProfileModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-2xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="bg-blue-600 text-white p-4 rounded-t-lg">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-bold">{t('profile')} {t('settings')}</h2>
+                <button
+                  onClick={() => setShowProfileModal(false)}
+                  className="text-white hover:text-gray-200 transition-colors"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              
+              {/* Tab Navigation */}
+              <div className="flex mt-4 space-x-1">
+                <button
+                  onClick={() => setActiveTab('profile')}
+                  className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
+                    activeTab === 'profile' 
+                      ? 'bg-white text-blue-600 font-medium' 
+                      : 'bg-blue-700 text-white hover:bg-blue-800'
+                  }`}
+                >
+                  {t('profile')} {t('info')}
+                </button>
+                <button
+                  onClick={() => setActiveTab('password')}
+                  className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
+                    activeTab === 'password' 
+                      ? 'bg-white text-blue-600 font-medium' 
+                      : 'bg-blue-700 text-white hover:bg-blue-800'
+                  }`}
+                >
+                  {t('change')} {t('password')}
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6">
+              {activeTab === 'profile' ? (
+                <form onSubmit={handleProfileUpdate} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('name')} *
+                    </label>
+                    <input
+                      type="text"
+                      value={profileData.name}
+                      onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('email')} *
+                    </label>
+                    <input
+                      type="email"
+                      value={profileData.email}
+                      onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('phone')} {t('number')} *
+                    </label>
+                    <input
+                      type="tel"
+                      value={profileData.phone}
+                      onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('aadhaar')} {t('number')}
+                    </label>
+                    <input
+                      type="text"
+                      value={profileData.aadhaar}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed"
+                      disabled
+                      title="Aadhaar number cannot be changed"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">{t('aadhaar')} {t('cannot')} {t('be')} {t('changed')}</p>
+                  </div>
+
+                  <div className="flex space-x-3 mt-6">
+                    <button
+                      type="submit"
+                      disabled={updating}
+                      className={`flex-1 py-3 rounded-lg font-semibold transition-colors ${
+                        updating 
+                          ? 'bg-gray-400 cursor-not-allowed' 
+                          : 'bg-blue-600 hover:bg-blue-700'
+                      } text-white`}
+                    >
+                      {updating ? t('updating') : t('update')} {t('profile')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handlePasswordChange} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('current')} {t('password')} *
+                    </label>
+                    <input
+                      type="password"
+                      value={passwordData.currentPassword}
+                      onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('new')} {t('password')} *
+                    </label>
+                    <input
+                      type="password"
+                      value={passwordData.newPassword}
+                      onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                      minLength="6"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">{t('minimum')} 6 {t('characters')}</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('confirm')} {t('new')} {t('password')} *
+                    </label>
+                    <input
+                      type="password"
+                      value={passwordData.confirmPassword}
+                      onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
+                      minLength="6"
+                      required
+                    />
+                  </div>
+
+                  <div className="flex space-x-3 mt-6">
+                    <button
+                      type="submit"
+                      disabled={updating}
+                      className={`flex-1 py-3 rounded-lg font-semibold transition-colors ${
+                        updating 
+                          ? 'bg-gray-400 cursor-not-allowed' 
+                          : 'bg-green-600 hover:bg-green-700'
+                      } text-white`}
+                    >
+                      {updating ? t('changing') : t('change')} {t('password')}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       
-      {/* AI Chatbot */}
-      <Chatbot />
+      {/* AI Chatbot Pro */}
+      <ChatbotPro />
     </div>
   );
 }

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Browser Cache</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn {
+            background: #dc2626;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+            display: block;
+            width: 100%;
+        }
+        .btn:hover {
+            background: #b91c1c;
+        }
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            display: none;
+        }
+        .info {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Clear Browser Cache</h1>
+        
+        <div class="info">
+            <strong>Instructions:</strong>
+            <ol>
+                <li>Click the "Clear All Cache" button below</li>
+                <li>Close all browser tabs for your app</li>
+                <li>Open the app again: <a href="http://localhost:5173" target="_blank">http://localhost:5173</a></li>
+            </ol>
+        </div>
+        
+        <button class="btn" onclick="clearAllCache()">🗑️ Clear All Browser Cache</button>
+        
+        <button class="btn" onclick="clearStorageOnly()">📦 Clear Storage Only</button>
+        
+        <button class="btn" onclick="hardRefresh()">🔄 Hard Refresh Page</button>
+        
+        <div id="success" class="success">
+            ✅ Cache cleared successfully! Please refresh your app.
+        </div>
+        
+        <div class="info">
+            <h3>What this clears:</h3>
+            <ul>
+                <li>localStorage data</li>
+                <li>sessionStorage data</li>
+                <li>Browser cache for localhost</li>
+                <li>Any cached API responses</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function clearAllCache() {
+            try {
+                // Clear localStorage
+                localStorage.clear();
+                console.log('✅ localStorage cleared');
+                
+                // Clear sessionStorage
+                sessionStorage.clear();
+                console.log('✅ sessionStorage cleared');
+                
+                // Clear specific app data
+                const keysToRemove = ['token', 'user', 'prescriptions', 'patients', 'doctors', 'appointments'];
+                keysToRemove.forEach(key => {
+                    localStorage.removeItem(key);
+                    sessionStorage.removeItem(key);
+                });
+                
+                // Clear service worker cache if available
+                if ('serviceWorker' in navigator) {
+                    caches.keys().then(function(cacheNames) {
+                        cacheNames.forEach(function(cacheName) {
+                            caches.delete(cacheName);
+                        });
+                    });
+                }
+                
+                showSuccess();
+                
+                // Reload the page after a short delay
+                setTimeout(() => {
+                    window.location.reload(true);
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error clearing cache:', error);
+                alert('Error clearing cache: ' + error.message);
+            }
+        }
+        
+        function clearStorageOnly() {
+            try {
+                localStorage.clear();
+                sessionStorage.clear();
+                console.log('✅ Storage cleared');
+                showSuccess();
+            } catch (error) {
+                console.error('Error clearing storage:', error);
+                alert('Error clearing storage: ' + error.message);
+            }
+        }
+        
+        function hardRefresh() {
+            // Force hard refresh
+            window.location.reload(true);
+        }
+        
+        function showSuccess() {
+            document.getElementById('success').style.display = 'block';
+        }
+        
+        // Auto-clear on page load
+        window.onload = function() {
+            console.log('🔍 Current localStorage:', localStorage);
+            console.log('🔍 Current sessionStorage:', sessionStorage);
+        };
+    </script>
+</body>
+</html>

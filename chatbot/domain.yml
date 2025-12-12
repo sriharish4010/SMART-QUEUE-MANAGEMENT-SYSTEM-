@@ -43,6 +43,20 @@ intents:
   - registration_help
   - payment_info
   - visiting_guidelines
+  
+  # Advanced Features
+  - kyc_verification
+  - profile_management
+  - location_tracking
+  - notification_system
+  - live_tracking_queue
+  - admin_features
+  - doctor_features
+  - prescription_system
+  - chatbot_features
+  - project_overview
+  - technical_details
+  - troubleshooting
 
 entities:
   - token_number
@@ -122,6 +136,58 @@ responses:
   
   utter_ask_specialization:
     - text: "What medical specialization are you looking for?"
+
+  # KYC & Verification
+  utter_kyc_info:
+    - text: "🔐 **KYC Verification Process:**\n✅ We use real Aadhaar verification with Verhoeff algorithm\n✅ RapidAPI integration for authentic verification\n✅ Multiple fallback verification methods\n✅ Your Aadhaar is validated mathematically for authenticity\n\n📋 **Steps:** Enter Aadhaar → Real-time verification → Account creation"
+    - text: "🔒 **Security Features:**\n• Real KYC verification (not mock)\n• Verhoeff checksum validation\n• Government-grade authentication\n• Multi-tier verification system\n• Secure data handling\n\n💡 **Note:** We ensure your identity verification meets official standards!"
+
+  # Profile Management  
+  utter_profile_help:
+    - text: "👤 **Profile Management:**\n🔹 Click the profile icon (blue circle) in dashboard header\n🔹 **Update Info:** Name, email, phone number\n🔹 **Change Password:** Secure password update\n🔹 **View Details:** Account information display\n\n📱 **Note:** Aadhaar number cannot be changed for security reasons."
+    - text: "⚙️ **Profile Features:**\n• Update personal information\n• Change account password\n• View account details\n• Tamil language support\n• Real-time updates\n\n🛡️ All changes require authentication for security!"
+
+  # Location Tracking
+  utter_location_info:
+    - text: "📍 **Location Tracking Features:**\n🔹 **Real-time GPS tracking** for appointment optimization\n🔹 **Smart queue skipping** when you're within 600m\n🔹 **Live tracking indicator** in dashboard\n🔹 **Pause/Resume** tracking anytime\n\n⚡ **Benefit:** Skip ahead in queue when you're near the hospital!"
+    - text: "🌐 **Location Services:**\n• GPS-based queue management\n• Proximity detection (600m radius)\n• Automatic token advancement\n• Location-based notifications\n• Privacy-controlled tracking\n\n🎯 **Smart Feature:** Closer to hospital = Better queue position!"
+
+  # Notifications
+  utter_notification_info:
+    - text: "🔔 **Notification System:**\n📱 **SMS Alerts:** Appointment reminders, status updates\n📧 **Email Notifications:** Appointment confirmations\n🔔 **Push Notifications:** Real-time queue updates\n📍 **Location-based Alerts:** Proximity notifications\n\n⚙️ Customize notification preferences in settings!"
+    - text: "📢 **Alert Features:**\n• Appointment reminder (30 mins before)\n• Queue position updates\n• Doctor availability notifications\n• Prescription ready alerts\n• Emergency announcements\n\n🔕 You can enable/disable specific notification types."
+
+  # Live Tracking
+  utter_live_tracking_info:
+    - text: "⚡ **Live Queue Tracking:**\n🔹 **Real-time Updates:** Queue position refreshes every 10 seconds\n🔹 **Live Indicator:** Green pulsing dot shows active tracking\n🔹 **Pause/Resume:** Control tracking with one click\n🔹 **Estimated Wait Time:** Dynamic calculations\n\n🚀 **Always stay informed about your queue status!**"
+
+  # Admin Features
+  utter_admin_info:
+    - text: "👨‍💼 **Admin Dashboard Features:**\n🔹 **Token Management:** Create, modify, skip tokens\n🔹 **Queue Control:** Manage patient flow\n🔹 **Doctor Scheduling:** Manage appointments\n🔹 **Analytics:** Queue statistics and reports\n🔹 **Broadcast Messages:** Announcements to patients\n🔹 **Location Tracking:** Monitor patient proximity\n\n🛡️ **Access:** Admin credentials required"
+
+  # Doctor Features  
+  utter_doctor_info:
+    - text: "👨‍⚕️ **Doctor Portal Features:**\n🔹 **Call Next Patient:** Queue management\n🔹 **Appointment Management:** View, modify schedules\n🔹 **Patient History:** Access medical records\n🔹 **Prescription Management:** Digital prescriptions\n🔹 **Availability Settings:** Manage consultation times\n\n🩺 **Specialized interface for medical professionals**"
+
+  # Prescription System
+  utter_prescription_info:
+    - text: "💊 **Prescription Management:**\n🔹 **Digital Prescriptions:** Electronic prescription system\n🔹 **Medication Tracking:** Monitor prescribed medicines\n🔹 **History Access:** View past prescriptions\n🔹 **Email Integration:** Prescriptions sent to email\n🔹 **Doctor Integration:** Direct from doctor dashboard\n\n📋 **All prescriptions are digitally managed and secure!**"
+
+  # Chatbot Features
+  utter_chatbot_info:
+    - text: "🤖 **AI Chatbot Capabilities:**\n🔹 **24/7 Support:** Always available assistance\n🔹 **Smart Responses:** Context-aware conversations\n🔹 **Multi-language:** English and Tamil support\n🔹 **Queue Integration:** Real-time status updates\n🔹 **Appointment Help:** Booking and management\n\n💬 **I can help with all aspects of the Smart Queue System!**"
+
+  # Project Overview
+  utter_project_overview:
+    - text: "🏥 **Smart Queue Management System (SQM):**\n\n🎯 **Purpose:** Eliminate hospital waiting time with intelligent queue management\n\n✨ **Key Features:**\n• Real KYC verification with Aadhaar\n• GPS-based smart queue skipping\n• Real-time queue tracking\n• Multi-role system (Patient/Doctor/Admin)\n• Digital prescription management\n• Live notifications and alerts\n\n🚀 **Result:** Efficient, transparent, and user-friendly hospital experience!"
+
+  # Technical Details
+  utter_technical_info:
+    - text: "💻 **Technology Stack:**\n\n**Frontend:** React 18 + Vite + Tailwind CSS\n**Backend:** Node.js + Express.js\n**Database:** MongoDB + Mongoose\n**Authentication:** JWT + bcrypt\n**Real-time:** Socket.IO\n**KYC:** RapidAPI + Verhoeff Algorithm\n**Location:** GPS Integration\n**SMS/Email:** Twilio + Nodemailer\n**Chatbot:** Rasa Framework\n\n🔧 **Modern, scalable, and secure architecture!**"
+
+  # Troubleshooting
+  utter_troubleshooting_help:
+    - text: "🛠️ **Common Issues & Solutions:**\n\n❌ **Login Issues:** Clear browser cache, check credentials\n❌ **KYC Verification Failed:** Ensure valid Aadhaar number\n❌ **Location Not Working:** Enable GPS permissions\n❌ **Notifications Not Received:** Check notification settings\n❌ **Queue Not Updating:** Refresh page or restart app\n\n💡 **Still need help?** Contact system admin or try refreshing the application."
 
 actions:
   # Custom actions for backend integration

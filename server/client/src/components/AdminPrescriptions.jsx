@@ -33,18 +33,26 @@ function AdminPrescriptions() {
   const fetchPrescriptions = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/prescriptions/admin/all');
-      setPrescriptions(response.data.prescriptions || response.data);
+      
+      // Add cache-busting parameter
+      const response = await api.get(`/prescriptions/admin/all?_t=${Date.now()}`);
+      
+      const prescriptionsData = response.data.prescriptions || response.data || [];
+      setPrescriptions(prescriptionsData);
       
       // Extract unique specialists
       const uniqueSpecialists = [...new Set(
-        (response.data.prescriptions || response.data)
+        prescriptionsData
           .map(p => p.doctor?.specialization)
           .filter(Boolean)
       )];
       setSpecialists(uniqueSpecialists);
+      
     } catch (error) {
       console.error('Error fetching prescriptions:', error);
+      // Clear prescriptions on error
+      setPrescriptions([]);
+      setSpecialists([]);
     } finally {
       setLoading(false);
     }

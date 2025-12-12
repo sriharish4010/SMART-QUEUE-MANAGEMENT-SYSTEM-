@@ -370,19 +370,33 @@ router.delete('/:id', verifyToken, authorizeRole('doctor'), async (req, res) => 
  */
 router.get('/admin/all', verifyToken, authorizeRole('admin'), async (req, res) => {
   try {
+    console.log('🔍 Admin requesting all prescriptions...');
+    
     const prescriptions = await Prescription.find()
       .populate('patient', 'name phone email age gender')
       .populate('doctor', 'name specialization contact')
       .populate('appointment', 'tokenNumber date timeSlot')
       .sort({ createdAt: -1 });
 
-    res.json({
+    console.log('📊 Database returned prescriptions count:', prescriptions.length);
+    console.log('📋 Database prescriptions:', prescriptions.map(p => ({
+      id: p._id,
+      prescriptionNumber: p.prescriptionNumber,
+      patient: p.patient?.name,
+      doctor: p.doctor?.name,
+      createdAt: p.createdAt
+    })));
+
+    const response = {
       success: true,
       count: prescriptions.length,
       prescriptions
-    });
+    };
+
+    console.log('📤 Sending response with count:', response.count);
+    res.json(response);
   } catch (error) {
-    console.error('Error fetching all prescriptions:', error);
+    console.error('❌ Error fetching all prescriptions:', error);
     res.status(500).json({ 
       success: false, 
       message: 'Error fetching prescriptions', 

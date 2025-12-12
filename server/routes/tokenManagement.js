@@ -573,10 +573,14 @@ router.get('/search', verifyToken, authorizeRole('admin'), async (req, res) => {
       phone 
     } = req.query;
 
+    console.log('Search params:', { tokenNumber, patientName, doctorName, status, date, phone });
+
     const query = {};
     
     if (tokenNumber) {
-      query.tokenNumber = tokenNumber;
+      // Handle token number search (with or without T prefix)
+      const cleanTokenNum = tokenNumber.replace(/^T/i, '');
+      query.tokenNumber = cleanTokenNum;
     }
     
     if (status) {
@@ -591,11 +595,15 @@ router.get('/search', verifyToken, authorizeRole('admin'), async (req, res) => {
       query.date = { $gte: targetDate, $lt: nextDay };
     }
 
+    console.log('MongoDB query:', query);
+
     let appointments = await Appointment.find(query)
       .populate('patient', 'name phone email')
       .populate('doctor', 'name specialization')
       .sort({ date: -1, tokenNumber: 1 })
       .limit(100);
+
+    console.log('Found appointments before filtering:', appointments.length);
 
     // Filter by patient name if provided
     if (patientName) {
@@ -614,9 +622,11 @@ router.get('/search', verifyToken, authorizeRole('admin'), async (req, res) => {
     // Filter by phone if provided
     if (phone) {
       appointments = appointments.filter(apt =>
-        apt.patient?.phone.includes(phone)
+        apt.patient?.phone && apt.patient.phone.includes(phone)
       );
     }
+
+    console.log('Found appointments after filtering:', appointments.length);
 
     res.json({
       success: true,

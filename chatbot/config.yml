@@ -15,11 +15,14 @@ pipeline:
     min_ngram: 1
     max_ngram: 4
   
-  # Intent Classification (Rule-based + ML)
+  # Intent Classification (Rule-based + ML) - Enhanced for comprehensive training
   - name: DIETClassifier
-    epochs: 100
+    epochs: 150
     constrain_similarities: true
     model_confidence: linear_norm
+    entity_recognition: true
+    intent_classification: true
+    use_masked_language_model: true
     
   # Entity Extraction
   - name: EntitySynonymMapper

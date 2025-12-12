@@ -75,6 +75,7 @@ const adminStatisticsRoutes = require('./routes/adminStatistics');
 const reportsRoutes = require('./routes/reports');
 const prescriptionRoutes = require('./routes/prescriptions');
 const chatbotRoutes = require('./routes/chatbot');
+const routingRoutes = require('./routes/routing');
 
 // Socket.IO connection handling
 io.on('connection', (socket) => {
@@ -138,6 +139,7 @@ app.use('/api/reports', reportsRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/test-notifications', testNotificationRoutes);
 app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/routing', routingRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

@@ -91,18 +91,60 @@ const TokenManagement = () => {
   };
 
   const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
+    if (!searchQuery.trim()) {
+      alert('Please enter a search term');
+      return;
+    }
     
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get(`${API_BASE}/search?patientName=${encodeURIComponent(searchQuery)}`, {
+      const query = searchQuery.trim();
+      
+      console.log('🔍 Starting search for:', query);
+      
+      // Build search params - search across multiple fields
+      const params = new URLSearchParams();
+      
+      // Check if it's a token number (starts with T or is numeric)
+      if (query.match(/^T?\d+$/i)) {
+        const tokenNum = query.replace(/^T/i, '');
+        params.append('tokenNumber', tokenNum);
+        console.log('Searching by token number:', tokenNum);
+      }
+      
+      // Check if it's a phone number (contains only digits and is 10+ digits)
+      if (query.match(/^\d{10,}$/)) {
+        params.append('phone', query);
+        console.log('Searching by phone:', query);
+      }
+      
+      // Always search by name as well
+      params.append('patientName', query);
+      console.log('Searching by patient name:', query);
+      
+      const searchUrl = `${API_BASE}/search?${params.toString()}`;
+      console.log('Search URL:', searchUrl);
+      
+      const response = await axios.get(searchUrl, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      console.log('Search response:', response.data);
+      
+      console.log('✅ Search response:', response.data);
+      console.log('Results count:', response.data.count);
+      console.log('Results:', response.data.results);
+      
       // Backend returns { success, count, results }
       setSearchResults(response.data.results || []);
+      
+      if (response.data.results.length === 0) {
+        console.log('⚠️ No results found for:', query);
+      } else {
+        console.log('✅ Found', response.data.results.length, 'results');
+      }
     } catch (error) {
-      console.error('Error searching tokens:', error);
+      console.error('❌ Error searching tokens:', error);
+      console.error('Error details:', error.response?.data);
+      alert('Error searching tokens: ' + (error.response?.data?.message || error.message));
     }
   };
 
@@ -413,31 +455,68 @@ const TokenManagement = () => {
                   Search
                 </button>
               </div>
-              {searchResults.length > 0 && (
-                <div className="space-y-3 mt-4">
-                  {searchResults.map((result) => (
-                    <div key={result.id} className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition"
-                         onClick={() => fetchTokenDetails(result.id)}>
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-gray-800">Token #{result.tokenNumber}</span>
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(result.status)}`}>
-                              {result.status}
-                            </span>
+              
+              {/* Search Results */}
+              <div className="mt-4">
+                {searchResults.length > 0 ? (
+                  <div className="space-y-3">
+                    <p className="text-sm text-gray-600 font-medium">Found {searchResults.length} result(s)</p>
+                    {searchResults.map((result) => (
+                      <div key={result.id} className="p-4 bg-white border border-gray-200 rounded-lg hover:shadow-md cursor-pointer transition"
+                           onClick={() => fetchTokenDetails(result.id)}>
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <span className="text-lg font-bold text-gray-800">Token #{result.tokenNumber}</span>
+                              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(result.status)}`}>
+                                {result.status}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-800 font-medium mb-1">
+                              👤 {result.patientName}
+                            </p>
+                            <p className="text-sm text-gray-600 mb-1">
+                              📞 {result.patientPhone}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              👨‍⚕️ Dr. {result.doctorName} ({result.specialization}) | 🕐 {result.timeSlot}
+                            </p>
+                            <p className="text-xs text-gray-500 mt-2">
+                              📅 {new Date(result.date).toLocaleDateString()}
+                            </p>
                           </div>
-                          <p className="text-sm text-gray-600 mt-1">
-                            {result.patientName} - {result.patientPhone}
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            Dr. {result.doctorName} | {result.timeSlot}
-                          </p>
+                          <div className="text-right">
+                            <button className="text-red-600 hover:text-red-700 text-sm font-medium">
+                              View Details →
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                ) : searchQuery ? (
+                  <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                    <svg className="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <p className="text-gray-600 font-medium mb-1">No results found for "{searchQuery}"</p>
+                    <p className="text-sm text-gray-500">Try searching by:</p>
+                    <ul className="text-sm text-gray-500 mt-2 space-y-1">
+                      <li>• Token number (e.g., T001 or 001)</li>
+                      <li>• Patient name</li>
+                      <li>• Phone number</li>
+                    </ul>
+                  </div>
+                ) : (
+                  <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                    <svg className="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <p className="text-gray-600 font-medium">Enter search criteria above</p>
+                    <p className="text-sm text-gray-500 mt-1">Search by token number, patient name, or phone number</p>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>

@@ -17,9 +17,9 @@ export default function Chatbot() {
     const id = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     setSenderId(id);
 
-    // Welcome message
+    // Professional AI welcome message
     setMessages([{
-      text: '👋 Hello! I\'m your Smart Queue AI Assistant. I can help you with appointments, token status, doctor information, and more!',
+      text: '🤖 **Smart Queue AI - Professional Assistant**\n\nWelcome to your enterprise-grade healthcare queue management solution.\n\n🎯 **AI Capabilities:**\n• **Contextual Intelligence** - I remember our conversations\n• **Predictive Analytics** - Smart recommendations based on usage\n• **Multi-language Support** - English, Tamil, Hindi\n• **24/7 Availability** - Always here to assist\n\n🚀 **Professional Services:**\n🔐 Enterprise KYC & Security\n👤 Advanced Profile Management\n📍 AI-Powered Location Intelligence\n⚡ Real-time Queue Analytics\n🔔 Omnichannel Notifications\n👨‍💼 Executive Dashboard\n👨‍⚕️ Clinical Workflow Tools\n💻 Technical Expert Support\n\n💡 **Pro Mode Active** - Ask me anything about our enterprise healthcare solution!',
       isBot: true,
       timestamp: new Date()
     }]);
@@ -39,7 +39,8 @@ export default function Chatbot() {
     const userMessage = {
       text: inputMessage,
       isBot: false,
-      timestamp: new Date()
+      timestamp: new Date(),
+      messageId: `msg_${Date.now()}`
     };
 
     setMessages(prev => [...prev, userMessage]);
@@ -47,9 +48,21 @@ export default function Chatbot() {
     setIsLoading(true);
 
     try {
+      // Enhanced request with context and analytics
       const response = await axios.post(`${API_URL}/chatbot/message`, {
         message: inputMessage,
-        sender: senderId
+        sender: senderId,
+        context: {
+          messageCount: messages.length,
+          timestamp: new Date().toISOString(),
+          userAgent: navigator.userAgent,
+          sessionDuration: Date.now() - (messages[0]?.timestamp || Date.now())
+        },
+        metadata: {
+          platform: 'web',
+          version: '2.0.0',
+          mode: 'professional'
+        }
       });
 
       if (response.data.success && response.data.responses.length > 0) {
@@ -101,10 +114,18 @@ export default function Chatbot() {
   };
 
   const quickActions = [
-    { label: 'Check Token Status', message: 'Check my token status' },
-    { label: 'Find Doctor', message: 'Find a doctor' },
-    { label: 'Queue Position', message: 'What is my position in queue?' },
-    { label: 'Hospital Hours', message: 'Hospital timings' }
+    { label: '🎯 Queue Analytics', message: 'Show me advanced queue analytics and predictions' },
+    { label: '🔐 Enterprise KYC', message: 'Explain enterprise KYC verification process' },
+    { label: '📊 Performance Metrics', message: 'Show system performance and efficiency metrics' },
+    { label: '🧠 AI Features', message: 'What AI capabilities does this system have?' },
+    { label: '👨‍💼 Admin Intelligence', message: 'Tell me about advanced admin features' },
+    { label: '📍 Location AI', message: 'How does location-based intelligence work?' },
+    { label: '🔔 Smart Notifications', message: 'Explain the intelligent notification system' },
+    { label: '👨‍⚕️ Clinical Tools', message: 'Show me professional clinical workflow features' },
+    { label: '💻 Technical Architecture', message: 'Explain the enterprise technical architecture' },
+    { label: '🛡️ Security & Compliance', message: 'What are the security and compliance features?' },
+    { label: '📈 Business Intelligence', message: 'Show me business analytics and insights' },
+    { label: '🚀 Innovation Features', message: 'What makes this system innovative?' }
   ];
 
   return (

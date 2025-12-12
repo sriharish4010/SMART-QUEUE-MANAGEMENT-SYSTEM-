@@ -202,19 +202,33 @@ router.get('/available-slots/:doctorId/:date', verifyToken, async (req, res) => 
     while (slotTime < doctorEndTime) {
       const slotTimeString = `${slotTime.getHours().toString().padStart(2, '0')}:${slotTime.getMinutes().toString().padStart(2, '0')}`;
       
-      // Check if this slot is available
-      const hasConflict = existingAppointments.some(apt => {
+      // Check if this slot is already booked
+      const bookedAppointment = existingAppointments.find(apt => {
         const aptStartTime = apt.timeSlot ? apt.timeSlot.split(' - ')[0] : null;
-        return aptStartTime === slotTimeString;
+        return aptStartTime === slotTimeString && (apt.status === 'scheduled' || apt.status === 'waiting');
       });
       
-      if (!hasConflict) {
-        const endSlotTime = new Date(slotTime.getTime() + slotDuration * 60 * 1000);
+      const endSlotTime = new Date(slotTime.getTime() + slotDuration * 60 * 1000);
+      const timeSlotString = `${slotTimeString} - ${endSlotTime.getHours().toString().padStart(2, '0')}:${endSlotTime.getMinutes().toString().padStart(2, '0')}`;
+      
+      if (bookedAppointment) {
+        // Show as booked but not available for selection
         slots.push({
           startTime: slotTimeString,
           endTime: `${endSlotTime.getHours().toString().padStart(2, '0')}:${endSlotTime.getMinutes().toString().padStart(2, '0')}`,
-          timeSlot: `${slotTimeString} - ${endSlotTime.getHours().toString().padStart(2, '0')}:${endSlotTime.getMinutes().toString().padStart(2, '0')}`,
-          available: true
+          timeSlot: timeSlotString,
+          available: false,
+          status: 'BOOKED',
+          tokenNumber: bookedAppointment.tokenNumber
+        });
+      } else {
+        // Available slot
+        slots.push({
+          startTime: slotTimeString,
+          endTime: `${endSlotTime.getHours().toString().padStart(2, '0')}:${endSlotTime.getMinutes().toString().padStart(2, '0')}`,
+          timeSlot: timeSlotString,
+          available: true,
+          status: 'AVAILABLE'
         });
       }
       
